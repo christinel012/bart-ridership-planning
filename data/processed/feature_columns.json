@@ -1,0 +1,16 @@
+[
+  "hour",
+  "day_of_week",
+  "month",
+  "is_weekend",
+  "is_us_federal_holiday",
+  "time_index_days",
+  "hour_sin",
+  "hour_cos",
+  "dow_sin",
+  "dow_cos",
+  "lag_48h",
+  "lag_168h",
+  "lag_336h",
+  "mean_same_hour_previous_4_weeks"
+]

@@ -1,0 +1,4 @@
+model,split,n,mae,rmse,osr2
+training_mean,validation,1846,152.0263,203.3059,0.0000
+same_hour_last_week,validation,1846,67.6587,128.1742,0.6025
+training_weekday_hour_mean,validation,1846,62.6770,117.4551,0.6662

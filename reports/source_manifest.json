@@ -1,0 +1,26 @@
+{
+  "verified_at_utc": "2026-11-25T18:48:26.630977+00:00",
+  "files": [
+    {
+      "year": 2023,
+      "url": "https://afcweb.bart.gov/ridership/origin-destination/date-hour-soo-dest-2023.csv.gz",
+      "file": "data/raw/date-hour-soo-dest-2023.csv.gz",
+      "bytes": 32224174,
+      "sha256": "0d9f1f6564913993f079373b18864230e6a3b2fb1d5ceea7fb48cc02928798bc"
+    },
+    {
+      "year": 2024,
+      "url": "https://afcweb.bart.gov/ridership/origin-destination/date-hour-soo-dest-2024.csv.gz",
+      "file": "data/raw/date-hour-soo-dest-2024.csv.gz",
+      "bytes": 33142435,
+      "sha256": "29b5be024dd9295ebccbc22ef4ac69ee492abadc952384252168cf2057ed4a58"
+    },
+    {
+      "year": 2025,
+      "url": "https://afcweb.bart.gov/ridership/origin-destination/date-hour-soo-dest-2025.csv.gz",
+      "file": "data/raw/date-hour-soo-dest-2025.csv.gz",
+      "bytes": 33903353,
+      "sha256": "b948a8c133d239c6d549e3e9158c43c95f81c60ee12aaa35e5d8cc2ee76eb226"
+    }
+  ]
+}

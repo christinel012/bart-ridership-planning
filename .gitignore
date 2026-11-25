@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.mplconfig/
+data/raw/*
+!data/raw/.gitkeep

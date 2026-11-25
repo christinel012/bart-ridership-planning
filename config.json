@@ -1,0 +1,9 @@
+{
+  "years": [2023, 2024, 2025],
+  "station": "DBRK",
+  "station_name": "Downtown Berkeley",
+  "validation_start": "2024-10-01",
+  "test_start": "2025-01-01",
+  "publication_lag_assumption_hours": 24,
+  "source_base": "https://afcweb.bart.gov/ridership/origin-destination/"
+}
