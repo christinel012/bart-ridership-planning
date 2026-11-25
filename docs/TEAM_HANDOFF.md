@@ -35,7 +35,7 @@ directional train-frequency decisions still needs explicitly justified assumptio
 
 ## Suggested message to paste into the team chat
 
-> Preprocessing is ready on the data-preprocessing branch. Please start with the README
+> Preprocessing is ready on main. Please start with the README
 > and reports/PREPROCESSING_RESULTS.md. We have 12,106 training, 1,846 validation and
 > 7,360 reserved test rows for Downtown Berkeley exits, with calendar and lag features.
 > Use feature_columns.json to select predictors; other audit fields can leak outcomes.
@@ -46,8 +46,8 @@ directional train-frequency decisions still needs explicitly justified assumptio
 
 ## GitHub workflow
 
-Review this branch, then merge through a pull request. Each teammate should make a
-separate feature branch for their work. Commit code, small derived datasets, results,
-and documentation; raw full-system inputs and virtual environments are ignored.
+The preprocessing handoff is committed on main. Before sharing additional commits,
+check for teammates' changes and coordinate edits to shared files. Commit code, small
+derived datasets, results, and documentation; raw full-system inputs and virtual environments are ignored.
 Update the results report when regenerating data. Do not commit credentials or cached
 raw inputs. Keep the BART attribution in the README.
