@@ -1,0 +1,22 @@
+{
+  "monthly_archives": [
+    {
+      "year": 2024,
+      "url": "https://www.bart.gov/sites/default/files/2025-02/ridership_2024.zip",
+      "sha256": "b4b66414acda2ea6ce26ba68d3bd2f048cc158d3936c3c17cdbd026bf047a666"
+    },
+    {
+      "year": 2025,
+      "url": "https://www.bart.gov/sites/default/files/2026-02/ridership_OD_2025.zip",
+      "sha256": "247fb1502bbdbe6dd5e609f421f7bdce5fbeb51143d589de59a009d50127d200"
+    }
+  ],
+  "tap_snapshot_urls": {
+    "2025-08": "https://www.bart.gov/sites/default/files/2025-09/202508%20Monthly%20Ridership%20Snapshot.pdf",
+    "2025-09": "https://www.bart.gov/sites/default/files/2025-10/September-2025-Ridership-Snapshot.pdf",
+    "2025-10": "https://www.bart.gov/sites/default/files/2025-11/202510%20Monthly%20Ridership%20Snapshot.pdf",
+    "2025-11": "https://www.bart.gov/sites/default/files/2025-12/202511%20Monthly%20Ridership%20Snapshot.pdf",
+    "2025-12": "https://www.bart.gov/sites/default/files/2026-01/202512%20Monthly%20Ridership%20Snapshot.pdf"
+  },
+  "note": "Tap totals are a diagnostic hypothesis check, not a data correction."
+}

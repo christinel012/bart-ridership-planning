@@ -38,6 +38,12 @@ reporting convention before producing an alternative zero-filled version.
 
 ### Unresolved source reconciliation
 
+**December 4 follow-up:** [Monthly reconciliation investigation](RECONCILIATION.md)
+confirms unchanged source downloads and identifies a late-2025 coverage shift at
+DBRK. Tap and Ride coverage is a plausible, unconfirmed explanation for much of the
+systemwide change through November. December and the earlier residual remain open.
+Use that investigation for the latest evidence and meeting discussion.
+
 The downloaded hourly counts sum to **51,841,276 system exits in 2024** and
 **54,507,357 in 2025**. BART's [ridership reports page](https://www.bart.gov/about/reports/ridership)
 lists **50,656,380** and **55,610,841** annual passenger trips respectively.
