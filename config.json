@@ -1,9 +1,13 @@
 {
-  "years": [2023, 2024, 2025],
+  "years": [
+    2023,
+    2024,
+    2025
+  ],
   "station": "DBRK",
   "station_name": "Downtown Berkeley",
-  "validation_start": "2024-10-01",
-  "test_start": "2025-01-01",
   "publication_lag_assumption_hours": 24,
-  "source_base": "https://afcweb.bart.gov/ridership/origin-destination/"
+  "source_base": "https://afcweb.bart.gov/ridership/origin-destination/",
+  "output_end_exclusive": "2025-10-01",
+  "split_note": "Practical team convention: 12-month rolling training, 3-month validation, two nonoverlapping 6-month test blocks; dates need not exactly match GSI examples."
 }

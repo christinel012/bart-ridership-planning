@@ -1,0 +1,6 @@
+fold,evaluation_role,train_start,train_end_exclusive,evaluation_start,evaluation_end_exclusive,fit_time
+validation_1,validation,2023-01-01,2024-01-01,2024-01-01,2024-04-01,2024-01-01
+validation_2,validation,2023-04-01,2024-04-01,2024-04-01,2024-07-01,2024-04-01
+validation_3,validation,2023-07-01,2024-07-01,2024-07-01,2024-10-01,2024-07-01
+test_1,test,2023-10-01,2024-10-01,2024-10-01,2025-04-01,2024-10-01
+test_2,test,2024-04-01,2025-04-01,2025-04-01,2025-10-01,2025-04-01

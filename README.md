@@ -1,103 +1,74 @@
-# BART ridership planning — Team 6
+# BART exits and passenger-assistance staffing — Team 6
 
-Forecast hourly ridership and examine simplified train-frequency decisions for IEOR 242A.
+Forecast hourly recorded exits at Downtown Berkeley (`DBRK`) and compare hypothetical passenger-assistance staffing policies under a common budget. Assistance demand/capacity are assumptions, not observed data. This is not an operational train-scheduling tool.
 
-## Preprocessing handoff: ready for modeling
+## Start here
 
-**Start here:** [Results and caveats](reports/PREPROCESSING_RESULTS.md) ·
-[Data dictionary and forecasting contract](docs/DATA_DICTIONARY.md) ·
-[Next steps by teammate](docs/TEAM_HANDOFF.md)
+- [Modeling handoff](notes/HANDOFF.md): folds, timing, and teammate deliverables.
+- [Initial EDA](notes/EDA.md): development-period patterns and coverage.
+- [Data dictionary](notes/DATA_DICTIONARY.md) and [source limitations](notes/SOURCE_QUALITY.md).
 
-The first release covers **Downtown Berkeley (`DBRK`), 2023–2025**.
-The target is **hourly recorded passenger exits**, not boarding demand or train occupancy.
-Missing source hours remain unknown; they are not silently converted to zero.
-Three full official origin–destination files were audited. The small processed files
-are committed so teammates can begin without downloading the approximately 95 MiB raw inputs.
+## Layout
 
-| Split | Dates | Model-ready rows |
-|---|---|---:|
-| Training | Jan 1, 2023 – Sep 30, 2024 | 12,106 |
-| Validation | Oct 1 – Dec 31, 2024 | 1,846 |
-| Reserved test | Jan 1 – Dec 31, 2025 | 7,360 |
+```text
+data/
+  hourly.csv                  Calendar-indexed data, Jan 2023–Sep 2025
+  feature_columns.json        Approved predictors
+  folds.csv                   Rolling train/evaluation boundaries
+  hourly_coverage.csv          Audit and eligibility flags
+  raw/                        Local source cache, ignored by Git
+notes/                        Explanations, EDA, provenance and handoff
+prepare_data.py                Rebuild data/EDA; select_fold helper
+download_data.py               Fetch and checksum sources
+test_data.py                   Data-contract and output checks
+requirements.txt
+config.json
+```
 
-Dates describe split windows; initial lag warm-up and missing observations reduce usable rows.
-**Do not tune on the test set.** Test outcomes have undergone data-quality checks only.
+## Load data for modeling
 
-## Use the cleaned data
+Run from this repository's root:
 
-Requires Python 3.11+ (verified with Python 3.12).
+```python
+import json
+import pandas as pd
+from prepare_data import select_fold
+
+data = pd.read_csv('data/hourly.csv', index_col='timestamp', parse_dates=['timestamp'])
+features = json.load(open('data/feature_columns.json'))
+folds = pd.read_csv('data/folds.csv').set_index('fold')
+train, validation = select_fold(data, folds.loc['validation_1'], scope='staffing_hours')
+X_train, y_train = train[features], train['exits']
+X_validation, y_validation = validation[features], validation['exits']
+```
+
+`staffing_hours` selects 08:00–19:00, the primary forecasting scope for the proposed staffing prototype. Use `complete_staffing_days` for comparing daily staffing plans and `all_hours` for supplementary forecasts. Compare models on identical timestamps. Flags and targets are not predictors.
+
+## Reproduce and check
+
+Python 3.11+; locally checked with Python 3.12.
 
 ```sh
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python src/validate_outputs.py
-python -m unittest discover -s tests -v
+python download_data.py
+python prepare_data.py
+python -m unittest test_data -v
 ```
 
-On Windows activate with `.venv\Scripts\activate` instead.
+Windows activation: `.venv\Scripts\activate`. Prepared CSVs work without raw downloads. Approximately 95 MiB of raw files are cached locally and checksum-verified. These commands do not train models.
 
-```python
-import json
-import pandas as pd
+## Key rules
 
-features = json.load(open('data/processed/feature_columns.json'))
-train = pd.read_csv('data/processed/train.csv', parse_dates=['timestamp'])
-validation = pd.read_csv('data/processed/validation.csv', parse_dates=['timestamp'])
-X_train, y_train = train[features], train['exits']
-X_validation, y_validation = validation[features], validation['exits']
-```
+- Exclude zero targets; preserve blanks as unknown. Never silently replace blanks with zero.
+- Keep the hourly calendar intact before lags. Retain positive spikes.
+- Use three rolling validation folds, then two non-overlapping six-month tests. See [dates](data/folds.csv) and [usable counts](notes/fold_summary.csv).
+- Fit at each block start with the preceding 12 months and available labels only. Update lag features daily; freeze model settings before testing.
+- EDA ends September 2024. Prior work scored a baseline on Oct–Dec 2024 and inspected aggregate 2025 source quality; disclose this history rather than claiming a pristine holdout.
 
-Use the **explicit feature list**, not every numeric column in the audit table.
-Choose categorical/calendar encoding and any scaling using training data only.
-Add your modeling library to a separate modeling requirements file or a reviewed update.
+## Attribution and AI disclosure
 
-## Reproduce from official raw data
+Source: Bay Area Rapid Transit, [ridership reports](https://www.bart.gov/about/reports/ridership), [hourly OD archive](https://afcweb.bart.gov/ridership/origin-destination/), and [station abbreviations](https://api.bart.gov/docs/overview/abbrev.aspx). Exact URLs/checksums: [source manifest](notes/source_manifest.json). Retain BART attribution when sharing derived data.
 
-From the repository root, run:
-
-```sh
-python src/download_data.py
-python src/preprocess.py
-python src/report.py
-python src/validate_outputs.py
-python -m unittest discover -s tests -v
-```
-
-The downloader caches inputs in `data/raw/`. Network access is needed only for uncached inputs.
-Source URLs, sizes and SHA256 checksums are recorded in [the source manifest](reports/source_manifest.json).
-`config.json` records the scope and split boundaries. Do not change those boundaries after
-examining test performance. Changing station/years regenerates outputs; review the handoff
-and README numbers when doing so.
-
-## Files
-
-| Location | Purpose |
-|---|---|
-| `data/processed/train.csv`, `validation.csv`, `test.csv` | Complete-case modeling rows, with target and approved predictors |
-| `data/processed/station_hourly.csv` | Full calendar, coverage flags, features and audit-only fields |
-| `data/processed/station_destination_od.csv.gz` | Small source subset retaining origins for later corridor investigation |
-| `reports/audit.json`, `coverage_gaps.csv` | Counts, validation checks and unknown hours |
-| `reports/validation_baselines.csv` | Simple benchmarks on validation only |
-| `src/` | Reproducible download, preprocessing, reporting and checks |
-| `tests/` | Tests for chunk-boundary duplicates, missingness, chronology and leakage |
-
-![Development-only hourly profile and coverage](reports/figures/development_profile.png)
-
-## Source and attribution
-
-Bay Area Rapid Transit: [Ridership reports](https://www.bart.gov/about/reports/ridership),
-[hourly OD archive](https://afcweb.bart.gov/ridership/origin-destination/), and
-[official station abbreviations](https://api.bart.gov/docs/overview/abbrev.aspx).
-BART links a Creative Commons Attribution notice on its ridership page; retain this
-attribution for derived data. This repository does not grant a separate license to BART data.
-
-**Known limitation:** hourly-file system totals do not exactly reconcile to the published
-2024/2025 annual summaries. See the results report; the cause is unresolved.
-
-## AI assistance
-
-OpenAI Codex assisted with source retrieval, preprocessing code, automated checks,
-baseline calculations, charts and documentation. The scripts were executed on official
-records; no synthetic records were substituted for real data. Team members should review
-and understand the assumptions and results before incorporating them into submitted work.
+AI assistance was used for preprocessing code, automated checks, EDA, and documentation. Automated checks were executed; team members remain responsible for reviewing assumptions and conclusions and disclosing AI use in course deliverables.

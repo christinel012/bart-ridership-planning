@@ -1,0 +1,16 @@
+fold,scope,train_rows,evaluation_rows,evaluation_days
+validation_1,all_hours,6680,1778,91
+validation_1,staffing_hours,4032,1092,91
+validation_1,complete_staffing_days,4032,1092,91
+validation_2,all_hours,7211,1779,91
+validation_2,staffing_hours,4380,1074,91
+validation_2,complete_staffing_days,4380,1020,85
+validation_3,all_hours,7172,1851,92
+validation_3,staffing_hours,4362,1092,92
+validation_3,complete_staffing_days,4308,1032,86
+test_1,all_hours,7212,3677,182
+test_1,staffing_hours,4350,2184,182
+test_1,complete_staffing_days,4236,2184,182
+test_2,all_hours,7286,3670,183
+test_2,staffing_hours,4338,2178,183
+test_2,complete_staffing_days,4224,2124,177

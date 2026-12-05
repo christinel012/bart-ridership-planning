@@ -1,4 +1,0 @@
-split,calendar_hours,observed_target_hours,model_ready_hours
-test,8760,7811,7360
-train,15336,13431,12106
-validation,2208,1964,1846

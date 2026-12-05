@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.request import urlopen
 import shutil
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
                         help='Explicitly accept hashes different from the committed source manifest.')
     args = parser.parse_args()
     config = json.loads((ROOT / 'config.json').read_text())
-    manifest_path = ROOT / 'reports/source_manifest.json'
+    manifest_path = ROOT / 'notes/source_manifest.json'
     expected = {x['file']: x['sha256'] for x in json.loads(manifest_path.read_text())['files']} if manifest_path.exists() else {}
     raw = ROOT / 'data/raw'
     raw.mkdir(parents=True, exist_ok=True)
@@ -41,8 +41,8 @@ def main():
         print(f'{year}: {path.stat().st_size:,} bytes, SHA256 {digest}', flush=True)
     # This is a verification time, not a claimed download timestamp for cached inputs.
     manifest = {'verified_at_utc': datetime.now(timezone.utc).isoformat(), 'files': manifests}
-    (ROOT / 'reports').mkdir(exist_ok=True)
-    (ROOT / 'reports/source_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    (ROOT / 'notes').mkdir(exist_ok=True)
+    (ROOT / 'notes/source_manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
 
 
 if __name__ == '__main__':
