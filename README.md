@@ -16,6 +16,8 @@ data/
   feature_columns.json        Approved predictors
   folds.csv                   Rolling train/evaluation boundaries
   hourly_coverage.csv          Audit and eligibility flags
+  test_planning_inputs.csv     Test-day features only, before outcomes are revealed
+  test_outcomes.csv            Actual exits, for evaluation after planning
   raw/                        Local source cache, ignored by Git
 notes/                        Explanations, EDA, provenance and handoff
 prepare_data.py                Rebuild data/EDA; select_fold helper
@@ -43,6 +45,21 @@ X_validation, y_validation = validation[features], validation['exits']
 ```
 
 `staffing_hours` selects 08:00–19:00, the primary forecasting scope for the proposed staffing prototype. Use `complete_staffing_days` for comparing daily staffing plans and `all_hours` for supplementary forecasts. Compare models on identical timestamps. Flags and targets are not predictors.
+
+## Prototype: select a test day before revealing outcomes
+
+```python
+from prepare_data import select_planning_day
+
+planning = pd.read_csv('data/test_planning_inputs.csv',
+                       index_col='timestamp', parse_dates=['timestamp'])
+available_dates = sorted(planning.loc[planning.planning_day_ready, 'date'].unique())
+day = select_planning_day(planning, available_dates[0])
+X_day = day[features]  # Predict using the model fitted for day['fold'].iloc[0].
+# Choose and save a staffing allocation before loading data/test_outcomes.csv.
+```
+
+The day selector depends only on available features. The separate outcome file is for the reveal/evaluation step, never a decision input. These files contain no trained predictions. See the [handoff](notes/HANDOFF.md) for the exact sequence and assistance-demand assumptions. Requests, staff capacity, staffing costs and budgets are not observed in the source; do not treat all exits as assistance requests.
 
 ## Reproduce and check
 

@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from prepare_data import COLUMNS, FEATURES, clean_block, read_year, make_features, select_fold
+from prepare_data import (COLUMNS, FEATURES, clean_block, read_year, make_features,
+                          select_fold, planning_tables, select_planning_day)
 
 ROOT = Path(__file__).resolve().parent
 
@@ -123,6 +124,40 @@ class SavedOutputTests(unittest.TestCase):
             fold=self.folds.set_index('fold').loc[record['fold']]
             t,e=select_fold(self.f,fold,record['scope'])
             self.assertEqual((len(t),len(e),e.date.nunique()),(record['train_rows'],record['evaluation_rows'],record['evaluation_days']))
+
+    def test_planning_selection_does_not_depend_on_outcomes(self):
+        before, _ = planning_tables(self.f, self.folds)
+        changed = self.f.copy()
+        changed['exits'] = np.nan
+        changed['eligible_hour'] = False
+        changed['eligible_staffing_day'] = False
+        after, outcomes = planning_tables(changed, self.folds)
+        pd.testing.assert_frame_equal(before, after)
+        self.assertFalse(outcomes.target_observed.any())
+        day = before.loc[before.planning_day_ready, 'date'].iloc[0]
+        self.assertEqual(len(select_planning_day(after, day)), 12)
+
+    def test_saved_planning_files_and_guardrails(self):
+        x = pd.read_csv(ROOT/'data/test_planning_inputs.csv', index_col='timestamp', parse_dates=['timestamp'])
+        y = pd.read_csv(ROOT/'data/test_outcomes.csv', index_col='timestamp', parse_dates=['timestamp'])
+        expected_x, expected_y = planning_tables(self.f, self.folds)
+        pd.testing.assert_frame_equal(x, expected_x, check_dtype=False)
+        pd.testing.assert_frame_equal(y, expected_y, check_dtype=False)
+        self.assertEqual(len(x), 365*12)
+        self.assertTrue(x.index.is_unique)
+        self.assertEqual(set(x.fold), {'test_1','test_2'})
+        self.assertFalse(set(['exits','actual_exits','eligible_staffing_day']) & set(x.columns))
+        day = x.loc[x.planning_day_ready, 'date'].iloc[0]
+        with self.assertRaises(ValueError):
+            select_planning_day(x, '2023-10-01')
+        with self.assertRaises(ValueError):
+            select_planning_day(x, '2026-12-05')
+        with self.assertRaises(ValueError):
+            select_planning_day(x.assign(actual_exits=1), day)
+        broken = x.copy()
+        broken.loc[broken.date.eq(day), 'lag_48h'] = np.nan
+        with self.assertRaises(ValueError):
+            select_planning_day(broken, day)
 
 
 if __name__=='__main__':

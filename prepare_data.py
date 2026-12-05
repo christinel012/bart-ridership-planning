@@ -162,6 +162,52 @@ def select_fold(data, fold, scope='all_hours'):
     return data.loc[train & mask].copy(), data.loc[evaluation & mask].copy()
 
 
+def planning_tables(data, folds):
+    """Separate test-time predictors from outcomes; never select on target coverage."""
+    inputs, outcomes = [], []
+    for fold in folds.to_dict('records'):
+        if fold['evaluation_role'] != 'test':
+            continue
+        mask = ((data.index >= pd.Timestamp(fold['evaluation_start'])) &
+                (data.index < pd.Timestamp(fold['evaluation_end_exclusive'])) &
+                data.hour.between(8, 19))
+        block = data.loc[mask]
+        x = block[['station', 'date', 'forecast_issue_time'] + FEATURES].copy()
+        x.insert(0, 'fold', fold['fold'])
+        x['shift'] = np.select([x.hour < 12, x.hour < 16], ['08-12', '12-16'], default='16-20')
+        # Readiness depends on predictors available at issue time, never actual exits.
+        x['features_complete'] = x[FEATURES].notna().all(axis=1)
+        ready = x.groupby('date').features_complete.agg(['size', 'sum'])
+        ready = ready['size'].eq(12) & ready['sum'].eq(12)
+        x['planning_day_ready'] = x.date.map(ready)
+        y = block[['date', 'exits']].rename(columns={'exits': 'actual_exits'}).copy()
+        y.insert(0, 'fold', fold['fold'])
+        y['target_observed'] = y.actual_exits.notna() & y.actual_exits.gt(0)
+        complete = y.groupby('date').target_observed.agg(['size', 'sum'])
+        complete = complete['size'].eq(12) & complete['sum'].eq(12)
+        y['outcome_day_complete'] = y.date.map(complete)
+        inputs.append(x)
+        outcomes.append(y)
+    return pd.concat(inputs), pd.concat(outcomes)
+
+
+def select_planning_day(inputs, date):
+    """Return 12 test-day feature rows without accessing the outcome file."""
+    day = pd.Timestamp(date)
+    if day != day.normalize():
+        raise ValueError('Choose a calendar date, not an hour.')
+    result = inputs.loc[inputs.date.eq(day.strftime('%Y-%m-%d'))].copy()
+    if (len(result) != 12 or result.fold.nunique() != 1 or
+            set(result.hour) != set(range(8, 20)) or
+            not result[FEATURES].notna().all().all()):
+        raise ValueError('Choose a test day with all 12 planning-hour feature rows available.')
+    forbidden = {'exits', 'actual_exits', 'target_observed', 'eligible_hour',
+                 'eligible_staffing_day', 'outcome_day_complete'}
+    if forbidden.intersection(result.columns):
+        raise ValueError('Planning inputs must not contain outcomes or outcome-based eligibility.')
+    return result.sort_index()
+
+
 def write_eda(f, notes):
     """Pattern exploration is development-only; later outcomes get coverage QA only."""
     os.environ.setdefault('MPLCONFIGDIR', str(ROOT / '.mplconfig'))
@@ -237,6 +283,9 @@ def main():
     (data/'feature_columns.json').write_text(json.dumps(FEATURES, indent=2)+'\n')
     folds = fold_definitions()
     folds.to_csv(data/'folds.csv', index=False)
+    planning, outcomes = planning_tables(f, folds)
+    planning.to_csv(data/'test_planning_inputs.csv', float_format='%.8f')
+    outcomes.to_csv(data/'test_outcomes.csv', float_format='%.0f')
     summaries = []
     for fold in folds.to_dict('records'):
         for scope in ['all_hours', 'staffing_hours', 'complete_staffing_days']:

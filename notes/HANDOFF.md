@@ -6,6 +6,16 @@ Christine owns preprocessing, initial EDA, and shared folds. Modeling teammates 
 
 The proposed decision is additional passenger-assistance staffing in shifts 08–12, 12–16 and 16–20. Agree this revised scope with the team/GSI. The observed target is **recorded hourly exits**, not assistance requests, boarding demand, or train occupancy.
 
+## Clarification following Ricky's feedback
+
+The raw data identify origin, destination, hour and trip count. Summing records whose destination is DBRK over all origins gives the observed hourly exit target. Models learn to predict that target from calendar and historical exit features; there is no separate assistance-demand measurement.
+
+Not every exiting passenger needs assistance. The decision teammate should separately specify an assumed assistance-request rate `q`, existing assistance capacity `b_h` (requests/hour), extra-agent capacity `c` (requests/agent-hour), and daily additional staff-hour budget `B`. None of these are observed in the BART data. Keep them as clearly labeled scenario inputs, not new measured columns in the cleaned data.
+
+One proposed formulation is `estimated_requests_h = q * predicted_exits_h`, with shift allocation `n_s` in {0,1,2}, `4 * sum(n_s) <= B`, and an objective minimizing `sum(max(0, estimated_requests_h - b_h - c*n_shift(h)))`. This assumes each hour's unmet demand is lost/unserved, without queue carryover. The decision teammate owns adopting or revising that assumption and testing sensitivity. A dollar cost or penalty is not required when using a fixed staff-hour budget. If used, dollar costs also require a source or explicit assumption.
+
+After revealing actual exits, use `q * actual_exits` only as a **simulated** realized assistance-demand proxy. It remains unobserved assistance demand, even though exits are observed. Restrict interpretation to assistance associated with exiting passengers, rather than all station assistance needs.
+
 ## Inputs and masks
 
 Use `data/hourly.csv`, `data/feature_columns.json`, and `data/folds.csv`. See the executable example in the README. The main CSV preserves blank targets/features: use `select_fold`, rather than assuming every row is model-ready.
@@ -54,7 +64,19 @@ Deliver a prediction table with `timestamp`, `forecast_issue_time`, `fold`, `mod
 
 Decision analysis consumes predictions to choose staff; only afterward should actual exits be used to calculate hypothetical policy outcomes. Compare fixed and forecast-based policies under identical budgets and assistance-rate/capacity assumptions. Test sensitivity. Policy baselines are separate from prediction baselines.
 
-Prototype: select a historical day, show forecasts and staff allocation, then reveal realized scenario outcomes and policy comparisons. Label assumptions prominently. Test-day sliders are exploratory; use pre-specified assumptions for the report's main evaluation.
+## Prototype data: plan first, reveal afterward
+
+Use `data/test_planning_inputs.csv` before planning and `data/test_outcomes.csv` only after the allocation is fixed. Both cover the test windows only, at hours 08–19. They do not contain predictions; the modeling teammate supplies those.
+
+1. Populate the day selector from planning inputs where `planning_day_ready=True`. This flag requires 12 complete feature rows and uses no current-day target or outcome-based eligibility.
+2. Call `select_planning_day` (example in README). Select the model fitted for that day's `fold`; predict using only the feature-list columns. `shift`, `fold`, and readiness fields are routing metadata, not predictors.
+3. Set the assistance/capacity/budget assumptions and produce the staffing plan. Keep actual exits hidden and out of the decision function. Lock/save the chosen allocation and scenario parameters before revealing outcomes.
+4. Load the outcome table, join on `fold` and `timestamp`, and show observed exits and simulated policy outcomes. Never turn a missing actual into zero. Report hourly scores only where actual targets exist; compare full-day staffing policies only when all 12 actuals exist. Report exclusions separately.
+5. If outcomes are incomplete, the planning step is still valid, but a full-day policy score is unavailable. Do not filter the initial day selector using outcome completeness.
+
+This is a held-out historical-day planning simulation: the information available before the selected day determines the recommendation. It is not an optimization using already-known actual demand. A genuinely future-date option would require updated historical data to supply lag features; this archive alone cannot support current live forecasts. The helper rejects dates outside its test windows.
+
+Label assumptions prominently. Test-day sliders are exploratory; the report's main evaluation must use pre-specified assumptions. Avoid selecting only visually favorable days for reported performance.
 
 ## Limits and prior exposure
 

@@ -33,3 +33,19 @@ Audit table adds `coverage_status` (observed station records / no station record
 ## data/folds.csv
 
 `fold`, `evaluation_role`, `train_start`, `train_end_exclusive`, `evaluation_start`, `evaluation_end_exclusive`, `fit_time`. Starts inclusive, ends exclusive. `select_fold` also enforces label availability at fit time. A timestamp may be evaluated in an earlier fold and become training history later.
+
+## data/test_planning_inputs.csv — before the decision
+
+All test-window hours 08–19, including rows with missing predictors. Contains `timestamp`, `fold`, `station`, `date`, `forecast_issue_time`, approved predictors, and:
+
+- `shift`: 08-12, 12-16 or 16-20, derived from the target hour; allocation routing only.
+- `features_complete`: approved predictors are present for this hour.
+- `planning_day_ready`: all 12 planning-hour predictor rows are complete. Does not use current-day actual exits.
+
+Use `select_planning_day` to select a ready day; predict with feature-list columns only. No current-day targets or outcome-based masks appear in this file. Lagged exits are historical predictors available under the issue-time assumption. A file containing multiple dates is not a live feed: route the selected day only to the prediction/decision function.
+
+## data/test_outcomes.csv — reveal/evaluation only
+
+Contains `timestamp`, `fold`, `date`, `actual_exits`, `target_observed`, and `outcome_day_complete` (all 12 actual exits available and positive). Join on `fold` and `timestamp` after locking the recommendation. Missing actuals are blank, never zero. Outcome completeness must not determine the planning-day selector.
+
+These remain recorded exit outcomes. Assistance-request rates, staff capacity, existing capacity, staff-hour budgets, and any costs are separate hypothetical decision inputs, not measured fields or inferred labels supplied by preprocessing.
