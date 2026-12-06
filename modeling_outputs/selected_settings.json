@@ -1,0 +1,937 @@
+{
+  "target": "DBRK recorded exits per hour, 08:00\u201319:59",
+  "scope": "staffing_hours",
+  "approved_features": [
+    "hour",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "is_us_federal_holiday",
+    "time_index_days",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "lag_48h",
+    "lag_168h",
+    "lag_336h",
+    "mean_same_hour_previous_4_weeks"
+  ],
+  "validation_folds": [
+    "validation_1",
+    "validation_2",
+    "validation_3"
+  ],
+  "selection_order": [
+    "pooled validation MAE",
+    "pooled validation RMSE",
+    "declared order"
+  ],
+  "recommended_model_by_validation": "weekday_hour_mean",
+  "missing_data": "Shared complete-feature mask and positive observed labels for scoring. No imputation. Forecast every test hour with all approved features.",
+  "negative_predictions": "Clip to zero before scoring or export.",
+  "models": {
+    "weekday_hour_mean": {
+      "features": [
+        "day_of_week",
+        "hour"
+      ],
+      "params": {}
+    },
+    "last_week": {
+      "features": [
+        "lag_168h"
+      ],
+      "params": {}
+    },
+    "linear_regression": {
+      "features": [
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "is_us_federal_holiday",
+        "time_index_days",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "lag_48h",
+        "lag_168h",
+        "lag_336h",
+        "mean_same_hour_previous_4_weeks"
+      ],
+      "params": {
+        "fit_intercept": true
+      }
+    },
+    "cart": {
+      "features": [
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "is_us_federal_holiday",
+        "time_index_days",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "lag_48h",
+        "lag_168h",
+        "lag_336h",
+        "mean_same_hour_previous_4_weeks"
+      ],
+      "params": {
+        "criterion": "squared_error",
+        "max_depth": 4,
+        "min_samples_leaf": 5,
+        "random_state": 242
+      }
+    },
+    "random_forest": {
+      "features": [
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "is_us_federal_holiday",
+        "time_index_days",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "lag_48h",
+        "lag_168h",
+        "lag_336h",
+        "mean_same_hour_previous_4_weeks"
+      ],
+      "params": {
+        "n_estimators": 150,
+        "max_depth": null,
+        "min_samples_leaf": 12,
+        "max_features": 0.7,
+        "random_state": 242,
+        "n_jobs": 1
+      }
+    },
+    "gradient_boosting": {
+      "features": [
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "is_us_federal_holiday",
+        "time_index_days",
+        "hour_sin",
+        "hour_cos",
+        "dow_sin",
+        "dow_cos",
+        "lag_48h",
+        "lag_168h",
+        "lag_336h",
+        "mean_same_hour_previous_4_weeks"
+      ],
+      "params": {
+        "n_estimators": 150,
+        "learning_rate": 0.07,
+        "max_depth": 2,
+        "min_samples_leaf": 10,
+        "loss": "huber",
+        "random_state": 242
+      }
+    }
+  },
+  "validation_search": {
+    "weekday_hour_mean": [
+      {
+        "features": [
+          "day_of_week",
+          "hour"
+        ],
+        "params": {},
+        "mae": 57.809246055803406,
+        "rmse": 89.80809183583389,
+        "n": 3258
+      }
+    ],
+    "last_week": [
+      {
+        "features": [
+          "lag_168h"
+        ],
+        "params": {},
+        "mae": 67.81767955801105,
+        "rmse": 109.73096739593448,
+        "n": 3258
+      }
+    ],
+    "linear_regression": [
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "fit_intercept": true
+        },
+        "mae": 122.67419195498444,
+        "rmse": 168.43449012256406,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "fit_intercept": true
+        },
+        "one_hot": {
+          "columns": [
+            "hour",
+            "day_of_week",
+            "month"
+          ],
+          "drop": "first",
+          "handle_unknown": "ignore"
+        },
+        "mae": 162.81667943671647,
+        "rmse": 184.96808505676057,
+        "n": 3258
+      }
+    ],
+    "cart": [
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": 4,
+          "min_samples_leaf": 5,
+          "random_state": 242
+        },
+        "mae": 71.43855558278266,
+        "rmse": 102.73833318021188,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": 4,
+          "min_samples_leaf": 15,
+          "random_state": 242
+        },
+        "mae": 80.21307390430046,
+        "rmse": 124.26227855229133,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": 4,
+          "min_samples_leaf": 35,
+          "random_state": 242
+        },
+        "mae": 72.7200798882673,
+        "rmse": 107.37058207337837,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": 8,
+          "min_samples_leaf": 5,
+          "random_state": 242
+        },
+        "mae": 88.05580192874949,
+        "rmse": 127.09691957928474,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": 8,
+          "min_samples_leaf": 15,
+          "random_state": 242
+        },
+        "mae": 86.07370340257476,
+        "rmse": 131.62305228359781,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": 8,
+          "min_samples_leaf": 35,
+          "random_state": 242
+        },
+        "mae": 75.29003197572789,
+        "rmse": 110.79211550695821,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": null,
+          "min_samples_leaf": 5,
+          "random_state": 242
+        },
+        "mae": 94.93903224784901,
+        "rmse": 132.13348843114787,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": null,
+          "min_samples_leaf": 15,
+          "random_state": 242
+        },
+        "mae": 88.78157674921113,
+        "rmse": 133.43738649720797,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "criterion": "squared_error",
+          "max_depth": null,
+          "min_samples_leaf": 35,
+          "random_state": 242
+        },
+        "mae": 76.01633153244268,
+        "rmse": 111.29943858245885,
+        "n": 3258
+      }
+    ],
+    "random_forest": [
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 10,
+          "min_samples_leaf": 3,
+          "max_features": 0.7,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 68.6028002733317,
+        "rmse": 100.68327329549533,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 10,
+          "min_samples_leaf": 3,
+          "max_features": 1.0,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 77.1321007780058,
+        "rmse": 111.80149759360279,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 10,
+          "min_samples_leaf": 12,
+          "max_features": 0.7,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 65.3637058339567,
+        "rmse": 97.38023064483787,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": 10,
+          "min_samples_leaf": 12,
+          "max_features": 1.0,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 73.93409190197949,
+        "rmse": 108.0918059472793,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": null,
+          "min_samples_leaf": 3,
+          "max_features": 0.7,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 69.01725952205197,
+        "rmse": 100.54201034252385,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": null,
+          "min_samples_leaf": 3,
+          "max_features": 1.0,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 77.55762872230002,
+        "rmse": 111.82674708301505,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": null,
+          "min_samples_leaf": 12,
+          "max_features": 0.7,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 65.34501568376328,
+        "rmse": 97.46355440668533,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "max_depth": null,
+          "min_samples_leaf": 12,
+          "max_features": 1.0,
+          "random_state": 242,
+          "n_jobs": 1
+        },
+        "mae": 73.96595664870303,
+        "rmse": 108.1808579390646,
+        "n": 3258
+      }
+    ],
+    "gradient_boosting": [
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "learning_rate": 0.07,
+          "max_depth": 2,
+          "min_samples_leaf": 10,
+          "loss": "squared_error",
+          "random_state": 242
+        },
+        "mae": 87.14140654777222,
+        "rmse": 121.93723938378434,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.03,
+          "max_depth": 2,
+          "min_samples_leaf": 10,
+          "loss": "squared_error",
+          "random_state": 242
+        },
+        "mae": 84.37174135028799,
+        "rmse": 119.73524175187096,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "learning_rate": 0.07,
+          "max_depth": 3,
+          "min_samples_leaf": 10,
+          "loss": "squared_error",
+          "random_state": 242
+        },
+        "mae": 86.07993351768518,
+        "rmse": 121.1002878697778,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.03,
+          "max_depth": 3,
+          "min_samples_leaf": 10,
+          "loss": "squared_error",
+          "random_state": 242
+        },
+        "mae": 86.42201837735452,
+        "rmse": 121.46920581583706,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "learning_rate": 0.07,
+          "max_depth": 2,
+          "min_samples_leaf": 10,
+          "loss": "huber",
+          "random_state": 242
+        },
+        "mae": 80.93280941751235,
+        "rmse": 115.81325833093099,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.03,
+          "max_depth": 2,
+          "min_samples_leaf": 10,
+          "loss": "huber",
+          "random_state": 242
+        },
+        "mae": 80.98832913559367,
+        "rmse": 115.7382118928842,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 150,
+          "learning_rate": 0.07,
+          "max_depth": 3,
+          "min_samples_leaf": 10,
+          "loss": "huber",
+          "random_state": 242
+        },
+        "mae": 83.79391178600383,
+        "rmse": 120.49893657440988,
+        "n": 3258
+      },
+      {
+        "features": [
+          "hour",
+          "day_of_week",
+          "month",
+          "is_weekend",
+          "is_us_federal_holiday",
+          "time_index_days",
+          "hour_sin",
+          "hour_cos",
+          "dow_sin",
+          "dow_cos",
+          "lag_48h",
+          "lag_168h",
+          "lag_336h",
+          "mean_same_hour_previous_4_weeks"
+        ],
+        "params": {
+          "n_estimators": 300,
+          "learning_rate": 0.03,
+          "max_depth": 3,
+          "min_samples_leaf": 10,
+          "loss": "huber",
+          "random_state": 242
+        },
+        "mae": 84.34351893673565,
+        "rmse": 120.02575705591774,
+        "n": 3258
+      }
+    ]
+  }
+}
