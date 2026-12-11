@@ -47,7 +47,7 @@ The staffing team should review the assistance-request rate, existing capacity, 
 From the repository root with Python 3.12 and the prepared CSVs supplied in the repository:
 
 ```sh
-python -m venv .venv
+python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-modeling.txt
 python -m unittest test_data -v

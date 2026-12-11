@@ -4,7 +4,7 @@ See [Report_section.md](Report_section.md) for assumptions, methods and findings
 
 ## Reproduce
 
-Use Python 3.12, the repository's Python requirements and Node.js 22. From the repository root run the following commands.
+Use Python 3.12, the repository's Python requirements and Node.js 24. For a complete data-to-model-to-decision workflow, see the [root README](../README.md). From the repository root, with the Python environment activated, run the following commands.
 
     python -m pip install -r requirements.txt
     cd decision
