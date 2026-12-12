@@ -1,0 +1,290 @@
+{
+  "checks": [
+    "Repeated inputs give identical allocations",
+    "Recorded outcomes do not enter planning",
+    "Outcome multiplier changes scoring only",
+    "Allocations satisfy integer budget constraints",
+    "Scenario calculations leave stored forecasts unchanged",
+    "Different forecasts can select the same allocation"
+  ],
+  "planning_days_checked": 360,
+  "budgets_checked": [
+    12,
+    16
+  ],
+  "allocations_12_hours": [
+    [
+      1,
+      1,
+      1
+    ],
+    [
+      2,
+      1,
+      0
+    ],
+    [
+      2,
+      0,
+      1
+    ],
+    [
+      1,
+      2,
+      0
+    ],
+    [
+      1,
+      0,
+      2
+    ],
+    [
+      0,
+      2,
+      1
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      3,
+      0,
+      0
+    ],
+    [
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      3
+    ]
+  ],
+  "allocations_16_hours": [
+    [
+      2,
+      1,
+      1
+    ],
+    [
+      1,
+      2,
+      1
+    ],
+    [
+      1,
+      1,
+      2
+    ],
+    [
+      2,
+      2,
+      0
+    ],
+    [
+      2,
+      0,
+      2
+    ],
+    [
+      0,
+      2,
+      2
+    ],
+    [
+      3,
+      1,
+      0
+    ],
+    [
+      3,
+      0,
+      1
+    ],
+    [
+      1,
+      3,
+      0
+    ],
+    [
+      1,
+      0,
+      3
+    ],
+    [
+      0,
+      3,
+      1
+    ],
+    [
+      0,
+      1,
+      3
+    ],
+    [
+      4,
+      0,
+      0
+    ],
+    [
+      0,
+      4,
+      0
+    ],
+    [
+      0,
+      0,
+      4
+    ]
+  ],
+  "demo": [
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Even split",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Fixed by block",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Weekday / weekend",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Weekday × hour mean",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Random Forest",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Last week",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Linear regression",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "CART",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 12,
+      "feasible_allocations": 10,
+      "policy": "Gradient boosting",
+      "allocation": "1/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Even split",
+      "allocation": "2/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Fixed by block",
+      "allocation": "2/1/1",
+      "modeled_shortfall": 78
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Weekday / weekend",
+      "allocation": "1/1/2",
+      "modeled_shortfall": 53.99999999999999
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Weekday × hour mean",
+      "allocation": "1/1/2",
+      "modeled_shortfall": 53.99999999999999
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Random Forest",
+      "allocation": "1/1/2",
+      "modeled_shortfall": 53.99999999999999
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Last week",
+      "allocation": "1/1/2",
+      "modeled_shortfall": 53.99999999999999
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Linear regression",
+      "allocation": "1/1/2",
+      "modeled_shortfall": 53.99999999999999
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "CART",
+      "allocation": "1/1/2",
+      "modeled_shortfall": 53.99999999999999
+    },
+    {
+      "date": "2024-10-05",
+      "staff_hours": 16,
+      "feasible_allocations": 15,
+      "policy": "Gradient boosting",
+      "allocation": "1/1/2",
+      "modeled_shortfall": 53.99999999999999
+    }
+  ]
+}

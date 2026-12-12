@@ -1,0 +1,173 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,amsmath,amssymb,graphicx,xcolor,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={Forecasting BART Passenger Counts for Passenger-Assistance Staffing},pdfauthor={Team 6}}
+\pagestyle{plain}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=*}\renewcommand{\arraystretch}{1.12}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\input{generated/model_rows.tex}
+\input{generated/decision_rows.tex}
+\begin{document}
+\fontsize{10.5}{12.6}\selectfont
+\begin{center}
+{\LARGE\bfseries Forecasting BART Passenger Counts\\for Passenger-Assistance Staffing}\par
+\vspace{5pt}
+INDENG 242A \quad | \quad Team 6\\
+Christine Li, Yikai Gu, Liriel Wang, Zhiyang Jiang, Zixin Guo
+\end{center}
+\textbf{Summary.} We study whether hourly forecasts of passengers leaving Downtown Berkeley can improve allocation of additional assistance staff. We compare six forecasting methods and evaluate their staffing decisions against three simple policies under a common budget. Random Forest achieves the lowest pooled test MAE, 59.76 passengers/hour, versus 70.15 for the validation-selected weekday--hour mean. However, better predictions do not produce better staffing in our base scenario: both choose one extra agent per shift and tie the calendar policy. At a larger budget, the calendar policy still has lower average modeled shortfall. This is a reproducible historical planning simulation, not evidence of realized BART service improvements.
+
+\section{Problem and observed data}
+Our question is: \emph{Can forecasts of hourly passenger counts improve additional passenger-assistance staffing at Downtown Berkeley under a fixed staff-hour budget?} The intended user is a station planner deciding before a service day how to allocate extra agents to 08:00--12:00, 12:00--16:00 and 16:00--20:00. We do not plan trains or certify a feasible operational staff roster.
+
+BART's hourly origin--destination archive supplies date, hour, origin, destination and trip count \cite{bart,archive}. We aggregate all origins with destination DBRK, retaining same-origin/destination records. Our target is the \textbf{recorded number of passengers leaving the station in an hour}, counted as trips rather than unique individuals. Assistance requests, service times, existing spare capacity, labor costs and staffing budgets are not observed. A separate assumed request rate converts passenger forecasts into a hypothetical workload.
+
+The prepared series covers January 2023--September 2025: 24,096 hourly calendar slots, 21,240 observed counts and 2,856 unknown hours (11.85\%). Of the unknown hours, 2,300 have no station record and 556 have no system record. We audit duplicate keys and invalid records, preserve missing hours as unknown, exclude zero targets and retain positive peaks. The audited raw files contain no explicit zero or negative trip counts; excluding zeros is a rule, not a claim that records were removed. Features are constructed on the complete calendar before selecting eligible observations.
+
+\begin{center}
+\includegraphics[width=.82\linewidth]{generated/hourly_pattern.pdf}\\[-2pt]
+\small Figure 1. Development-period means (Jan.\ 2023--Sept.\ 2024), using observed counts. Missing observations are not replaced by zero.
+\end{center}
+Development data show a weekday peak around 08:00 (673 passengers/hour) and a weekend peak around 17:00 (299). Across all observed development hours, the median is 203 and the 95th percentile is 592. Missingness is concentrated overnight: only 5 of 7,668 development slots in 08:00--20:00 are missing. These patterns motivate calendar baselines and time-varying staffing, without establishing assistance demand.
+
+\newpage
+\section{Forecasting methods and chronological evaluation}
+We forecast the 12 hourly bins starting at 08:00 through 19:00. Features include hour, day of week, month, weekend and federal-holiday indicators, a time trend, cyclic hour/day encodings, 48-hour and one-/two-week lags, and the mean of the previous four same-weekday, same-hour observations. All four observations are required for that mean. We use a shared complete-feature mask, positive observed labels for scoring, and no imputation.
+
+Daily forecasts are issued at midnight in the source calendar. We assume each label becomes available 24 hours after its hour ends, so timestamp $t$ is usable only when $t+25$ hours is no later than the issue or fit time. Actual publication latency is unverified. The 48-hour minimum lag accommodates this assumption. We use the following rolling splits; the nominal training windows are further restricted by label availability.
+
+\begin{center}\small
+\begin{tabular}{llllr}\toprule
+Fold & Training window & Evaluation window & Role & Scored hours\\\midrule
+1 & Jan.--Dec.\ 2023 & Jan.--Mar.\ 2024 & Validation & 1,092\\
+2 & Apr.\ 2023--Mar.\ 2024 & Apr.--June 2024 & Validation & 1,074\\
+3 & July 2023--June 2024 & July--Sept.\ 2024 & Validation & 1,092\\
+4 & Oct.\ 2023--Sept.\ 2024 & Oct.\ 2024--Mar.\ 2025 & Test & 2,184\\
+5 & Apr.\ 2024--Mar.\ 2025 & Apr.--Sept.\ 2025 & Test & 2,178\\\bottomrule
+\end{tabular}\\[3pt]
+Table 1. Three-month validation windows and two non-overlapping six-month tests.
+\end{center}
+The prediction baselines are a training-only mean for each weekday/hour and the observed count one week earlier. Four fitted model types are ordinary least squares, a CART regression tree, Random Forest and gradient boosting, implemented in scikit-learn \cite{sklearn}. Validation compares numeric versus one-hot calendar features for linear regression, tree depth and leaf size for CART, depth/leaf size/feature sampling for Random Forest, and loss/depth/learning-rate/tree-count settings for boosting. Exact candidates and selected settings are supplied in \file{modeling_outputs/selected_settings.json}. Negative predictions are clipped to zero for every method.
+
+We select configurations by pooled validation MAE, breaking ties with RMSE and then declared order. Settings are frozen before test fitting; each method is refit once at each test-block start. Within a block, fitted weights stay fixed while daily historical features update. Earlier test-block outcomes may enter the later training window once available. This is time-series forecasting with regression features and chronological evaluation, not random cross-validation.
+
+\begin{center}\small
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{2}{c}{Validation (3,258 hours)}&\multicolumn{2}{c}{Test (4,362 hours)}\\
+Method & MAE & RMSE & MAE & RMSE\\\midrule
+\modelrows
+\bottomrule\end{tabular}\\[3pt]
+Table 2. Errors in passengers/hour; lower is better. Values are pooled over hourly errors.
+\end{center}
+The weekday--hour mean wins validation and remains the default. Random Forest has the best test MAE, about 14.8\% below that baseline, but is not retrospectively declared the validation winner. Linear regression is unstable across validation folds (MAE 241.57, 52.69, 72.61); we report this rather than conceal the poor first fold. Predictive rankings alone do not determine the value of a staffing policy.
+
+\newpage
+\section{Decision model: choices, assumptions and baselines}
+Let $n_s$ be the number of additional agents assigned to four-hour shift $s$, and let $B$ be the additional staff-hour budget. The scenario choice set is
+\[
+\mathcal A(B)=\{(n_1,n_2,n_3)\in\mathbb Z_{\ge0}^3:4(n_1+n_2+n_3)=B\}.
+\]
+For the budgets considered, $B$ is a multiple of four. There are $\binom{B/4+2}{2}$ choices: 10 at 12 hours and 15 at 16 hours. Examples at 12 hours include $(1,1,1)$, $(2,1,0)$ and $(3,0,0)$. We impose no per-shift headcount cap because none is measured. The choices are feasible \emph{within this simplified model}; breaks, skills, union rules, station space and actual availability remain unmodeled.
+
+Given forecast $\hat y_h$, request fraction $\alpha$, existing spare hourly capacity $k$ and extra-agent service capacity $c$, the forecast policy enumerates $\mathcal A(B)$ and chooses
+\[
+\hat n=\arg\min_{n\in\mathcal A(B)}\sum_{h=8}^{19}
+\max\{0,\alpha\hat y_h-k-c n_{s(h)}\}.
+\]
+The base assumptions are $\alpha=0.02$ requests per passenger, $c=6$ requests per additional agent-hour, $k=0$ spare requests/hour and $B=12$ staff-hours. Zero spare capacity means regular staff are assumed occupied, not that the station has no existing staff. These are illustrative choices: 2\% represents a small assistance fraction, six requests/hour corresponds to ten minutes per request, and 12 staff-hours funds one extra agent per shift. They are not estimates fitted to favor a forecasting method. We retain fractional expected requests and do not carry unmet requests to later hours. The objective is modeled requests exceeding capacity, not measured waiting time or a monetary cost.
+
+All policies use the same budget, capacities and tie-breaking: prefer the lowest $\sum_s n_s^2$, then more agents in earlier shifts. Spending the full budget cannot increase this shortfall objective; without labor costs, the model cannot identify an economically optimal budget.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{p{.23\linewidth}X}\toprule
+Policy & Information and rule\\\midrule
+Even split & Spread shifts as evenly as possible; put an extra shift earlier when needed. No fitting.\\
+Fixed by block & Choose one allocation minimizing summed shortfall on prior complete days, held fixed throughout the test block.\\
+Weekday/weekend & Fit separate allocations on prior weekdays and weekends; select using the planned date.\\
+Forecast policies & For each of the six forecasting methods, optimize the day's predicted hourly requests.\\
+Perfect foresight & Optimize with actual passenger counts after the day. This is a retrospective lower bound, not a deployable policy.\\\bottomrule
+\end{tabularx}\\[3pt]
+Table 3. Staffing policies are distinct from the forecasting baselines in Table 2.
+\end{center}
+The two fitted decision baselines use complete observed days from the previous 12 months available at each block start, regardless of whether lag predictors are complete. They are fitted from historical shortfall, not test outcomes. The weekday--hour prediction baseline uses seven day-of-week groups to forecast passenger counts; the weekday/weekend decision baseline uses two groups to select allocations directly. This distinction is central to the comparison.
+
+Forecasts support full-day planning on 360 of 365 test dates. Five dates lack complete predictors; July 1, 2025 supports planning but has three missing actual counts. All policies are evaluated on the same 359 complete days (4,308 hours). This stricter daily sample explains why prototype forecast-error summaries differ slightly from Table 2. Planning eligibility uses only features; unknown outcomes are excluded only at evaluation.
+
+\newpage
+\section{Decision results and sensitivity}
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Policy & 12 staff-hours & 16 staff-hours\\\midrule
+\decisionrows
+\bottomrule\end{tabular}\\[4pt]
+\small Table 4. Mean modeled uncovered requests/day over the same 359 days. Lower is better. Each column uses a common budget and the base request/capacity assumptions.
+\end{center}
+At 12 staff-hours, the calendar policy, weekday--hour forecast, Random Forest, CART and boosting choose $(1,1,1)$ on every evaluated day. Their mean modeled shortfall is 21.77 requests/day and pooled modeled coverage is 74.59\%. Perfect foresight improves this by only 0.076 requests/day. This small gap measures the limited remaining value of better passenger information within the stated decision model; it does not measure the value of better real-world assistance data.
+
+At 16 staff-hours, the calendar policy chooses $(2,1,1)$ on weekdays and $(1,1,2)$ on weekends. It improves mean shortfall by approximately 0.95 requests/day relative to the morning-first even split. Random Forest changes 34 calendar allocations, improves four days, worsens 13 and ties on the remaining days. Its mean gain relative to the calendar policy is $-0.131$ requests/day. A paired calendar-week bootstrap with 10,000 seeded resamples gives an approximate 95\% interval $[-0.32,0.05]$. This interval is conditional on the fitted models and assumed service parameters, not a full account of model-fitting or operational uncertainty.
+
+\textbf{A concrete prototype example.} On October 5, 2024, with 16 staff-hours, the even split is $(2,1,1)$ and has 78 modeled uncovered requests. The calendar, default forecast and Random Forest policies choose $(1,1,2)$ and have 54. Perfect foresight chooses $(0,1,3)$ and has 50.86. This illustrates a useful allocation change relative to the even split, but not a forecast advantage over the calendar policy. At 12 hours, these deployable policies instead agree on $(1,1,1)$.
+
+We also vary one assumption at a time: request rates of 1\%/3\%, capacity of 4/8 requests per agent-hour, budgets of 8/16 staff-hours, forecast multipliers of 0.8/1.2, outcome-rate multipliers of 0.5/1.5 and existing spare capacity of 2/4 requests/hour. The supplied sensitivity table and interactive stress-test view report the corresponding policy losses. Results depend on the capacity assumption: with four existing spare requests/hour, Random Forest improves on the calendar rule by 0.312 modeled requests/day and changes 137 allocations. With forecast multipliers of 0.8 or 1.2 it still ties the calendar rule in the base budget. These exploratory scenario comparisons do not establish a general forecasting advantage or justify choosing assumptions after seeing test results.
+
+\textbf{Implication and limits.} Under the base assumptions, a simple calendar allocation is a strong benchmark; the results do not establish that more accurate forecasts improve staffing. Coarse four-hour choices and capacity thresholds can map different forecasts to the same plan. Additional staff reduce modeled shortfall but consume more staff-hours, and without labor costs or service valuations we cannot claim net savings. Actual deployment requires measured request rates and service times, staffing constraints, and prospective evaluation. Random arrivals, queues and heterogeneous assistance needs could change both losses and preferred choices; applying a positive-part loss to mean demand may understate expected shortages.
+
+\newpage
+\section{Prototype, reproducibility and changes since presentation}
+The self-contained \file{BART_Team6.html} runs locally in a browser without a server. It contains saved test-period forecasts and a shared JavaScript allocation engine. The user chooses a historical planning date, forecast and service assumptions, obtains a recommendation, then reveals actual passenger counts to evaluate modeled shortfall. Comparison and stress-test tabs show policies on the common complete-day sample. CSV export saves the selected plan or comparison.
+
+\textbf{Determinism and updates.} Identical date, model, forecast values and scenario inputs give the same recommendation. Budget, request-rate and capacity controls recompute the decision; they do not retrain or change the underlying stored passenger forecast. The forecast multiplier scales the demand supplied to the decision rule, while the outcome-rate multiplier affects scoring only. Changing the forecasting model can still yield the same integer allocation. New dates require updated historical data/features, rerunning model fitting and prediction, updating scope checks and rebuilding the HTML. Automatic live ingestion or browser retraining is not implemented.
+
+The planning calculation excludes actual outcomes, and the command-line engine saves plans before loading the outcome-bearing replay file. The browser's reveal mechanism demonstrates this sequence; it is not secure blinding, since actual counts are embedded in the HTML. The prototype is a retrospective simulation of a decision made before outcomes, rather than an operational live planner.
+
+\textbf{Changes since the presentation (December 11).} In response to questions about decision choices and baselines, we added explicit definitions of the feasible set and comparison policies (Section 3), and a visible explanation in the prototype. In response to the fixed-input question, we clarified deterministic behavior and the boundary between scenario changes and retraining. A new executable audit, \file{decision/audit_behavior.js}, checks repeatability, integer budgets, outcome isolation and preservation of stored forecasts on all 360 planning dates at 12- and 16-hour budgets. Its saved evidence, \file{decision/behavior_audit.json}, includes the complete choice sets and worked example. We added a single-command reproduction runner and generated the report's score tables directly from the analysis CSVs. These changes clarify and verify the existing methods.
+
+\textbf{Reproduction and submission.} The supplementary repository/ZIP supplies prepared data, raw-source URLs and hashes, pinned dependencies, all modeling/decision code, prototype source template, automated builder, checks and this report's \LaTeX{} source. Python 3.12 and Node.js 24 reproduce the pipeline with \file{python reproduce.py}; optional raw reconstruction uses \file{--from-raw}. Opening the HTML needs only a browser. Appendix A gives commands and an output map. The public \href{https://github.com/christinel012/bart-ridership-planning}{GitHub repository (code and data)} and \href{https://christinel012.github.io/bart-ridership-planning/}{interactive prototype} are available online. The supplementary ZIP also supports local reproduction.
+
+\textbf{Study limitations.} A preliminary baseline previously scored October--December 2024, now part of the first test block, and aggregate 2025 source quality was inspected. Thus the first test block is not a pristine holdout. The hourly and monthly BART sources disagree: September 2025 DBRK hourly totals are about 7.29\% lower. We retain the hourly source without an unsupported rescaling. Complete-case analysis may exclude atypical days. Source timestamps are timezone-naive, and publication latency is assumed. These limits preclude claiming a proven staffing improvement or generalization to other stations.
+
+\textbf{Next steps.} Measure assistance demand and service-time distributions; incorporate actual headcount, breaks and minimum-coverage constraints; compare queue-aware or uncertainty-aware decisions against the same calendar baseline; and evaluate a refreshed pipeline prospectively. Budget selection additionally requires labor costs and service values.
+
+\textbf{AI disclosure.} OpenAI ChatGPT/Codex assisted with preprocessing, code, checks, EDA, decision/prototype integration, reproducibility tooling and report drafting. Numerical tables are generated from supplied analysis outputs. AI assistance does not replace team responsibility for assumptions, interpretation and final review.
+
+\newpage
+\begin{thebibliography}{9}
+\bibitem{bart} Bay Area Rapid Transit. \emph{Ridership reports}. \url{https://www.bart.gov/about/reports/ridership}.
+\bibitem{archive} Bay Area Rapid Transit. \emph{Hourly origin--destination ridership archive}, 2023--2025. \url{https://afcweb.bart.gov/ridership/origin-destination/}. Exact file URLs, retrieval metadata and SHA-256 hashes are supplied in \file{notes/source_manifest.json}.
+\bibitem{sklearn} Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. \emph{Journal of Machine Learning Research}, 12, 2825--2830. Implementation version 1.8.0 is pinned in the supplementary dependencies.
+\end{thebibliography}
+\appendix
+\section{Reproduction and evidence map}
+\textbf{Code and data:} \url{https://github.com/christinel012/bart-ridership-planning}\\
+\textbf{Interactive prototype:} \url{https://christinel012.github.io/bart-ridership-planning/}
+
+From the unzipped repository root, create a Python 3.12 environment and install the pinned dependencies. Node.js 24 must be on PATH, or supplied through \file{--node /path/to/node}.
+\begin{verbatim}
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-modeling.txt
+python reproduce.py
+cd report
+latexmk -pdf -interaction=nonstopmode -halt-on-error final_report.tex
+\end{verbatim}
+Use \file{python reproduce.py --saved-predictions} for a faster decision/prototype replay without retraining. Use \file{python reproduce.py --from-raw} to include downloading/checking the raw archives and reconstructing preprocessing; dependency installation and uncached downloads require internet. Full reproduction overwrites generated outputs, so use a separate copy when comparing supplied results. The historical reconciliation CSVs document source QA; the core pipeline reproduces the hourly analysis.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{p{.40\linewidth}>{\raggedright\arraybackslash}X}\toprule
+Evidence & Location relative to repository root\\\midrule
+Data coverage, EDA and features & \file{notes/EDA.md}, \file{notes/DATA_DICTIONARY.md}, \file{data/feature_columns.json}\\
+Exact split boundaries & \file{data/folds.csv}\\
+Model candidates and metrics & \file{modeling_outputs/selected_settings.json}, \file{modeling_outputs/metrics.csv}\\
+Daily policies and sensitivity & \file{decision/daily.csv}, \file{decision/sensitivity.csv}\\
+Independent allocation/bootstrap check & \file{decision/verify.py}, \file{decision/weekly_intervals.csv}\\
+Post-presentation behavior audit & \file{decision/audit_behavior.js}, \file{decision/behavior_audit.json}\\
+Editable prototype and builder & \file{decision/prototype.template.html}, \file{build_prototype.py}\\
+Report assets generated from CSVs & \file{report/build_assets.py}\\
+Submission packaging and instructions & \file{package_submission.py}, \file{SUBMISSION.md}\\\bottomrule
+\end{tabularx}
+\end{center}
+The extracted-ZIP check reran model fitting, decisions, prototype assembly and report assets in the previously isolated environment. All 14 Python tests and the decision audits passed; selected settings matched and numerical results agreed within $10^{-9}$. Raw preprocessing was not rerun in this pass. Details and the tested environment are in \file{notes/REPRODUCIBILITY.md}. A source manifest in the supplementary ZIP identifies its exact file contents. The two HTML files are intentionally identical: the root copy runs offline and \file{docs/index.html} supports GitHub Pages.
+\end{document}

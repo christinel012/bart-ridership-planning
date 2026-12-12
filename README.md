@@ -2,6 +2,13 @@
 
 Forecast hourly recorded exits at Downtown Berkeley (`DBRK`) and compare hypothetical passenger-assistance staffing policies under a common budget. Assistance demand/capacity are assumptions, not observed data. This is not an operational train-scheduling tool.
 
+## Final submission
+
+- [Final report PDF](report/final_report.pdf) and [LaTeX source](report/final_report.tex).
+- [Submission and reproduction instructions](SUBMISSION.md).
+- Run `python reproduce.py` for the full pipeline, or add `--saved-predictions` for decision/prototype replay.
+- Run `python package_submission.py` to build the supplementary ZIP locally. Nothing is pushed automatically.
+
 ## Start here
 
 - [Modeling handoff](notes/HANDOFF.md): folds, timing, and teammate deliverables.
@@ -119,6 +126,7 @@ cd decision
 python prepare_decision.py
 node engine.js
 node checks.js
+node audit_behavior.js
 python verify.py
 cd ..
 ```

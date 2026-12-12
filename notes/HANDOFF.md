@@ -54,7 +54,7 @@ All daily forecasts are issued at 00:00 in the source's local calendar labels. A
 
 Lags are 48, 168 and 336 hours. The four-week same-hour mean requires all values at lags 168/336/504/672. No future observations or incomplete weekly averages are used.
 
-At fitting, only include training labels satisfying `timestamp + 25 hours <= fit_time`. The helper removes the last 25 calendar bins from each nominal training window accordingly. Earlier history outside a training window may supply lag features; it is not future information.
+At fitting, only include training labels satisfying `timestamp + 25 hours <= fit_time`. The helper removes the last 24 calendar bins from each nominal training window accordingly. Earlier history outside a training window may supply lag features; it is not future information.
 
 ## Modeling deliverables
 

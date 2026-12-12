@@ -11,6 +11,7 @@ Use Python 3.12, the repository's Python requirements and Node.js 24. For a comp
     python prepare_decision.py
     node engine.js
     node checks.js
+    node audit_behavior.js
     python verify.py
 
 Inputs come from ../data/hourly.csv, ../data/folds.csv and both test prediction files under ../modeling_outputs. Checks refer to the supplied October 2024 through September 2025 test windows. The preparation script builds plans.json and data.json locally. The engine saves locked_plans.json for 360 planning days before loading the replay data. The 359 complete days enter policy comparisons.
@@ -23,3 +24,5 @@ Inputs come from ../data/hourly.csv, ../data/folds.csv and both test prediction 
 - weekly_intervals.csv reports paired calendar-week bootstrap intervals. Positive gains favor forecasts over the weekday/weekend policy.
 
 ChatGPT assisted with implementation, verification, analysis and drafting.
+
+The presentation follow-up audit saves `behavior_audit.json`: repeatability, outcome isolation, feasible allocations, unchanged stored forecasts, and a worked example at two budgets.

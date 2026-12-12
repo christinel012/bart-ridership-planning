@@ -6,3 +6,13 @@ __pycache__/
 .mplconfig/
 data/raw/*
 !data/raw/.gitkeep
+submission/
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+decision/data.json
+decision/plans.json
+decision/locked_plans.json

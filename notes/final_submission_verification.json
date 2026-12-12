@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-11",
+  "scope": "Full model refitting and decision/prototype reproduction from extracted supplementary ZIP; raw preprocessing not rerun",
+  "numeric_tolerance": 1e-09,
+  "selected_model_settings_match": true,
+  "comparisons": {
+    "modeling_outputs/metrics.csv": {
+      "rows": 42,
+      "max_absolute_numeric_difference": 5.6132876125047915e-12
+    },
+    "modeling_outputs/test_predictions.csv": {
+      "rows": 26190,
+      "max_absolute_numeric_difference": 2.9899638320785016e-11
+    },
+    "modeling_outputs/test_predictions_for_planning.csv": {
+      "rows": 26190,
+      "max_absolute_numeric_difference": 2.9899638320785016e-11
+    },
+    "decision/results.csv": {
+      "rows": 50,
+      "max_absolute_numeric_difference": 4.121147867408581e-13
+    },
+    "decision/daily.csv": {
+      "rows": 3590,
+      "max_absolute_numeric_difference": 0.0
+    },
+    "decision/sensitivity.csv": {
+      "rows": 130,
+      "max_absolute_numeric_difference": 2.5579538487363607e-13
+    },
+    "decision/weekly_intervals.csv": {
+      "rows": 12,
+      "max_absolute_numeric_difference": 0.0
+    }
+  }
+}
