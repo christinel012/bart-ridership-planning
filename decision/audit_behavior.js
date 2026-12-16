@@ -27,7 +27,20 @@ assert.equal(JSON.stringify(D), before, 'Scenario changes must not mutate foreca
 const d = D.test.find(d => d.d === '2024-10-05');
 assert.notDeepEqual(d.v[1], d.v[2]);
 assert.deepEqual(plan(d,base,rules(D,base))[3],plan(d,base,rules(D,base))[4]);
+// Illustrative test-day comparison selected after evaluation.
+const example = D.test.find(day => day.d === '2024-11-23');
+const scenario = {...base,b:4};
+const [, ,calendar,mean,forest] = plan(example,scenario,rules(D,scenario));
+assert.deepEqual(calendar,mean);
+assert.notDeepEqual(calendar,forest);
+const comparison = {date:example.d,staff_hours:16,calendar,mean,forest,
+  shortfall_by_plan:[calendar,forest].map(allocation => ({
+    allocation, mean_projection:loss(example.v[1],allocation,scenario),
+    forest_projection:loss(example.v[2],allocation,scenario),
+    replay:loss(example.v[0],allocation,scenario)
+  }))};
 fs.writeFileSync('behavior_audit.json', JSON.stringify({
+  comparison,
   checks: ['Repeated inputs give identical allocations','Recorded outcomes do not enter planning','Outcome multiplier changes scoring only','Allocations satisfy integer budget constraints','Scenario calculations leave stored forecasts unchanged','Different forecasts can select the same allocation'],
   planning_days_checked:D.test.length, budgets_checked:[12,16],
   allocations_12_hours:plans(3), allocations_16_hours:plans(4), demo:rows

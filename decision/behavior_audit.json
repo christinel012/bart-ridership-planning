@@ -1,4 +1,45 @@
 {
+  "comparison": {
+    "date": "2024-11-23",
+    "staff_hours": 16,
+    "calendar": [
+      1,
+      1,
+      2
+    ],
+    "mean": [
+      1,
+      1,
+      2
+    ],
+    "forest": [
+      2,
+      1,
+      1
+    ],
+    "shortfall_by_plan": [
+      {
+        "allocation": [
+          1,
+          1,
+          2
+        ],
+        "mean_projection": 0,
+        "forest_projection": 7.652542704733349,
+        "replay": 60.519999999999996
+      },
+      {
+        "allocation": [
+          2,
+          1,
+          1
+        ],
+        "mean_projection": 1.4880769230769237,
+        "forest_projection": 5.133327956157185,
+        "replay": 42.519999999999996
+      }
+    ]
+  },
   "checks": [
     "Repeated inputs give identical allocations",
     "Recorded outcomes do not enter planning",
